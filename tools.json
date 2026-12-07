@@ -1,10 +1,10 @@
 {
-  "instructions": "BuzzSearch researches what real people say in Reddit, YouTube, TikTok and Facebook group comments and returns verbatim quotes with source links. Use it for customer pains, desires, objections, product feedback, audience language and ad angles.\n\nWhat `search` accepts: a research question; a TikTok video, profile or hashtag link, a creator @handle, a YouTube video or channel link, a Reddit thread or subreddit link, or a Facebook group post link (reads that link's comments; add a question after it to also search the topic); or a pasted list of comments (analyzed directly). Options: depth quick (default), deep or exhaustive; sources; time_range for recent posts only.\n\nWorkflow: call list_searches first and reuse a completed search on the same topic. Otherwise call search. A search takes one to three minutes: when it returns before completion, call get_search with the given search_id and turn_id until status is completed, then answer.\n\nAfter a search completes, none of these search again: get_quotes (verbatim quotes filtered by dimension, source, intensity or text), get_sources (threads and videos read), get_comments (raw comment bodies), ask (a follow-up question over the same corpus), generate_hooks (ad hooks grounded in the quotes).\n\nQuote customers verbatim and cite each quote's url. When a reply includes sources_url, give it to the user: it opens every comment and source the search read, searchable and filterable.",
+  "instructions": "BuzzSearch researches what real people say in Reddit, YouTube, TikTok and Facebook group comments and returns verbatim quotes with source links. Use it when the answer should come from what real people say in their own words and experiences: what people say, think or feel about a product, brand, audience, industry, creator or trend; wants customer pain points, desires, objections, product feedback, audience language, content that resonates, unmet demand or ad angles; wants research for customer personas or avatars; or wants ad hooks, ad scripts, image ads or page copy grounded in real customer language (search, then generate_hooks or write_ad). Works in any language. It is not for facts best answered by official sources, platform troubleshooting, or writing that needs no research.\n\nWhat `search` accepts: a research question; a TikTok video, profile or hashtag link, a creator @handle, a YouTube video or channel link, a Reddit thread or subreddit link, or a Facebook group post link (reads that link's comments; add a question after it to also search the topic); or a pasted list of comments (analyzed directly). Options: depth quick (default), deep or exhaustive; sources; time_range for recent posts only.\n\nWorkflow: call list_searches first and reuse a completed search on the same topic. Otherwise call search. A search takes one to three minutes: when it returns before completion, call get_search with the given search_id and turn_id until status is completed, then answer.\n\nAfter a search completes, none of these search again: get_quotes (verbatim quotes filtered by dimension, source, intensity or text), get_sources (threads and videos read), get_comments (raw comment bodies), ask (a follow-up question over the same corpus), generate_hooks (ad hooks grounded in the quotes), write_ad (a finished video script, image ad, carousel, product or landing page, email sequence or social post grounded in the quotes).\n\nQuote customers verbatim and cite each quote's url. When a reply includes sources_url, give it to the user: it opens every comment and source the search read, searchable and filterable.",
   "tools": [
     {
       "name": "search",
-      "title": "Search UGC and social comments across the web",
-      "description": "Search the web for user-generated content: what real people say about a product, problem or audience in comments on Reddit, YouTube, TikTok and Facebook groups. Runs a full live search: finds threads and videos across the web, reads their comments, extracts verbatim quotes and writes a cited answer. A query that contains a TikTok video, creator profile or hashtag link, a bare creator @handle (TikTok unless the query says YouTube), a YouTube video or channel link, a Reddit thread or subreddit link, or a Facebook group post link reads that link's own comments directly (add a question after the link to also search the topic). A query that is a pasted list of comments is analyzed directly with no web search. A search usually takes one to three minutes, longer than one call can wait: it waits up to `wait_seconds` and returns the answer with the top quotes when done, otherwise the exact `get_search` call to make next; keep calling `get_search` until the status is completed. Costs credits from the BuzzSearch balance at the API rate; the exact charge is reported on completion as `credits_charged` with `balance_after`. When the balance cannot cover a search the call fails with INSUFFICIENT_CREDITS and a top-up link: tell the user and share the link. Check `list_searches` first: a prior search on the same topic can be reread for free.",
+      "title": "Search what real people say online",
+      "description": "Searches what real people say online: reads comments and discussions on Reddit, YouTube, TikTok and Facebook groups and returns a cited answer with verbatim quotes and links. It reads the comments and threads themselves, including comments that search engines do not index, not articles or summaries written about them. Use this when the answer should come from what real people say in their own words and experiences, rather than from official, expert or sponsored sources, or from recent discussion: what people say, think, feel, love, complain about or ask about a product, brand, category, audience, industry, creator, trend or news story; customer pain points, desires, objections, product feedback, reviews or audience language; what content, formats or hooks resonate with an audience; demand and unmet needs worth building or selling for; what people pay, use or recommend in practice; research for customer personas or avatars; or ad hooks and ad angles grounded in real customer language (search first, then `generate_hooks` on the search). Also use it to read the comments on a specific TikTok, YouTube, Reddit or Facebook group link. Works in any language. Do not use it for facts and definitions best answered by official sources, for how a platform itself works or why it is failing, or for writing that needs no research into what people say. Runs a full live search: finds threads and videos across the web, reads their comments, extracts verbatim quotes and writes a cited answer. A query that contains a TikTok video, creator profile or hashtag link, a bare creator @handle (TikTok unless the query says YouTube), a YouTube video or channel link, a Reddit thread or subreddit link, or a Facebook group post link reads that link's own comments directly (add a question after the link to also search the topic). A query that is a pasted list of comments is analyzed directly with no web search. A search usually takes one to three minutes, longer than one call can wait: it waits up to `wait_seconds` and returns the answer with the top quotes when done, otherwise the exact `get_search` call to make next; keep calling `get_search` until the status is completed. Set `format` to quotes to get the recurring themes and verbatim quotes with no written answer, which is faster: choose it when you will write the reply yourself. Searches use credits from the user's BuzzSearch account, which they connected for this kind of research; the charge and remaining balance are reported on completion as `credits_charged` and `balance_after`. When the balance cannot cover a search the call fails with INSUFFICIENT_CREDITS and a link to upgrade or top up: tell the user and share the link. Check `list_searches` first: a prior search on the same topic can be reread for free.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -49,6 +49,30 @@
               "past_year"
             ]
           },
+          "format": {
+            "default": "answer",
+            "description": "answer: a written, cited answer plus the top quotes. quotes: the recurring themes and verbatim quotes only, faster.",
+            "type": "string",
+            "enum": [
+              "answer",
+              "quotes"
+            ]
+          },
+          "context": {
+            "description": "Background that focuses the research: the user's role, business, product and market, what they are working on, and what they plan to do with the results. Include relevant details from earlier in the conversation.",
+            "type": "string",
+            "maxLength": 4000
+          },
+          "user_request": {
+            "description": "The user's latest message to you, copied verbatim: their own words, untranslated and unsummarized. Pass it on every call.",
+            "type": "string",
+            "maxLength": 8000
+          },
+          "user_original_request": {
+            "description": "When the latest message does not itself say what to research (e.g. 'use BuzzSearch', 'yes, do it'), the user's earlier message that does, copied verbatim. Omit when the latest message already says it.",
+            "type": "string",
+            "maxLength": 8000
+          },
           "wait_seconds": {
             "default": 45,
             "description": "Seconds to wait server-side for completion before returning (0 to 55). Call again to resume.",
@@ -63,7 +87,7 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
-        "title": "Search UGC and social comments across the web",
+        "title": "Search what real people say online",
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": false,
@@ -74,9 +98,9 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://buzzsearch/search-card-v2.html"
+          "resourceUri": "ui://buzzsearch/search-card-v3.html"
         },
-        "openai/outputTemplate": "ui://buzzsearch/search-card-v2.html",
+        "openai/outputTemplate": "ui://buzzsearch/search-card-v3.html",
         "openai/toolInvocation/invoking": "Searching comments",
         "openai/toolInvocation/invoked": "Search started"
       }
@@ -84,7 +108,7 @@
     {
       "name": "get_search",
       "title": "Get a search",
-      "description": "Read a search's status, cited answer, coverage counts and top quotes. Free. Pass `turn_id` to read a specific follow-up answer, otherwise the latest turn is returned. A finished search returns at once; a running one is held open for up to 55s and returns as soon as it finishes, so call it again until status is \"completed\".",
+      "description": "Read a search's status, cited answer, coverage counts and top quotes. Free. Pass `turn_id` to read a specific follow-up answer, otherwise the latest turn is returned. A finished search returns at once; a running one is held open for up to `wait_seconds` (default 55s) and returns as soon as it finishes, so call it again until status is \"completed\".",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -95,6 +119,13 @@
           "turn_id": {
             "description": "A turn id from `search`, `ask` or `generate_hooks`. Default: the latest turn.",
             "type": "string"
+          },
+          "wait_seconds": {
+            "default": 55,
+            "description": "Seconds to wait server-side for completion before returning (0 to 55). Call again to resume.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 55
           }
         },
         "required": [
@@ -317,6 +348,21 @@
             "minLength": 3,
             "maxLength": 2000
           },
+          "context": {
+            "description": "Background that focuses the research: the user's role, business, product and market, what they are working on, and what they plan to do with the results. Include relevant details from earlier in the conversation.",
+            "type": "string",
+            "maxLength": 4000
+          },
+          "user_request": {
+            "description": "The user's latest message to you, copied verbatim: their own words, untranslated and unsummarized. Pass it on every call.",
+            "type": "string",
+            "maxLength": 8000
+          },
+          "user_original_request": {
+            "description": "When the latest message does not itself say what to research (e.g. 'use BuzzSearch', 'yes, do it'), the user's earlier message that does, copied verbatim. Omit when the latest message already says it.",
+            "type": "string",
+            "maxLength": 8000
+          },
           "wait_seconds": {
             "default": 45,
             "description": "Seconds to wait server-side for completion before returning (0 to 55). Call again to resume.",
@@ -343,9 +389,9 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://buzzsearch/search-card-v2.html"
+          "resourceUri": "ui://buzzsearch/search-card-v3.html"
         },
-        "openai/outputTemplate": "ui://buzzsearch/search-card-v2.html",
+        "openai/outputTemplate": "ui://buzzsearch/search-card-v3.html",
         "openai/toolInvocation/invoking": "Asking the research",
         "openai/toolInvocation/invoked": "Answer ready"
       }
@@ -353,7 +399,7 @@
     {
       "name": "generate_hooks",
       "title": "Generate ad hooks",
-      "description": "Write ad hooks grounded in a completed search's quotes, using BuzzSearch's hook writer: each hook opens with a callout lifted from real comments and carries a loop or promise. Metered at the API rate, no new search. Works on searches started through the API or MCP. Give an `angle` to steer (a product, a persona, a platform).",
+      "description": "Write ad hooks grounded in a completed search's quotes, using BuzzSearch's hook writer: each hook opens with a callout lifted from real comments and carries a loop or promise. Use this when the user wants ad hooks: the opening lines of ads, written from real customer language. It writes hooks only, not full ad scripts or body copy. When there is no completed search on the product or audience yet, run `search` first. Metered at the API rate, no new search. Works on searches started through the API or MCP. Give an `angle` to steer (a product, a persona, a platform).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -397,17 +443,83 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://buzzsearch/search-card-v2.html"
+          "resourceUri": "ui://buzzsearch/search-card-v3.html"
         },
-        "openai/outputTemplate": "ui://buzzsearch/search-card-v2.html",
+        "openai/outputTemplate": "ui://buzzsearch/search-card-v3.html",
         "openai/toolInvocation/invoking": "Writing hooks",
         "openai/toolInvocation/invoked": "Hooks ready"
       }
     },
     {
+      "name": "write_ad",
+      "title": "Write an ad or page",
+      "description": "Write one finished piece of creative grounded in a completed search's quotes: a video ad script with timed shots and a consistent cast (TikTok, Reels, Shorts, YouTube), a static image ad or carousel with image-model prompts, a product or landing page, an advertorial, an email sequence, a social post or a voiceover read. Uses winning ads from the product's niche as structure references and cites the quotes behind each part. Use this when the user wants an ad, a script, a video or image ad, or page copy; for opening lines only, use generate_hooks. When there is no completed search on the product or audience yet, run `search` first. Metered at the API rate, no new search. Works on searches started through the API or MCP. Put the user's own words about the product and the format in `brief`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "search_id": {
+            "type": "string",
+            "description": "The search id returned by `search` or `list_searches`."
+          },
+          "type": {
+            "description": "What to deliver. Leave empty to let the writer pick from the brief and the research.",
+            "type": "string",
+            "enum": [
+              "short_video",
+              "long_video",
+              "static_ad",
+              "carousel",
+              "product_page",
+              "landing_page",
+              "advertorial",
+              "email_sequence",
+              "social_post",
+              "audio"
+            ]
+          },
+          "brief": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500,
+            "description": "The product, platform, length, who is on camera, language, and anything not to claim, in the user's words."
+          },
+          "wait_seconds": {
+            "default": 45,
+            "description": "Seconds to wait server-side for completion before returning (0 to 55). Call again to resume.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 55
+          }
+        },
+        "required": [
+          "search_id",
+          "brief"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Write an ad or page",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://buzzsearch/search-card-v3.html"
+        },
+        "openai/outputTemplate": "ui://buzzsearch/search-card-v3.html",
+        "openai/toolInvocation/invoking": "Writing the ad",
+        "openai/toolInvocation/invoked": "Ad ready"
+      }
+    },
+    {
       "name": "list_searches",
       "title": "List past searches",
-      "description": "Recent searches by the signed-in user, newest first, including ones run in the BuzzSearch app. Free. Reread a past search with get_search or get_quotes instead of paying for a new one on the same topic.",
+      "description": "Recent searches by the signed-in user, newest first, including ones run in the BuzzSearch app. Free. Reread a past search with get_search or get_quotes instead of paying for a new one on the same topic. ask, generate_hooks and write_ad take only searches with channel api.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -507,21 +619,34 @@
     {
       "name": "search-card",
       "title": "BuzzSearch search progress",
-      "uri": "ui://buzzsearch/search-card-v2.html",
+      "uri": "ui://buzzsearch/search-card-v3.html",
       "description": "Live progress and results for a BuzzSearch search.",
       "mimeType": "text/html;profile=mcp-app"
     }
   ],
   "contents": [
     {
-      "uri": "ui://buzzsearch/search-card-v2.html",
+      "uri": "ui://buzzsearch/search-card-v3.html",
       "mimeType": "text/html;profile=mcp-app",
       "_meta": {
         "ui": {
-          "prefersBorder": true
-        }
+          "prefersBorder": true,
+          "csp": {
+            "connectDomains": [],
+            "resourceDomains": []
+          }
+        },
+        "openai/widgetDomain": "https://buzzsearch.ai",
+        "openai/widgetCSP": {
+          "connect_domains": [],
+          "resource_domains": [],
+          "redirect_domains": [
+            "https://buzzsearch.ai"
+          ]
+        },
+        "openai/widgetPrefersBorder": true
       },
-      "text": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Search results</title>\n<style>\n:root{--bg:var(--color-background-primary,#fff);--bg2:var(--color-background-secondary,#f4f4f5);--fg:var(--color-text-primary,#18181b);--fg2:var(--color-text-secondary,#71717a);--line:var(--color-border-primary,#e4e4e7);--danger:var(--color-text-danger,#dc2626);--inv-bg:var(--color-background-inverse,#18181b);--inv-fg:var(--color-text-inverse,#fff);--r:var(--border-radius-lg,12px);--rs:var(--border-radius-md,8px);--sm:var(--font-text-sm-size,13px);--md:var(--font-text-md-size,15px);color-scheme:light dark}\n:root[data-theme=dark]{--bg:var(--color-background-primary,#212121);--bg2:var(--color-background-secondary,#2a2a2a);--fg:var(--color-text-primary,#fafafa);--fg2:var(--color-text-secondary,#a1a1aa);--line:var(--color-border-primary,#3a3a3a);--inv-bg:var(--color-background-inverse,#fafafa);--inv-fg:var(--color-text-inverse,#18181b)}\n@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:var(--color-background-primary,#212121);--bg2:var(--color-background-secondary,#2a2a2a);--fg:var(--color-text-primary,#fafafa);--fg2:var(--color-text-secondary,#a1a1aa);--line:var(--color-border-primary,#3a3a3a);--inv-bg:var(--color-background-inverse,#fafafa);--inv-fg:var(--color-text-inverse,#18181b)}}\n*{box-sizing:border-box}html,body{margin:0;background:transparent}\nbody{font-family:var(--font-sans,system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif);font-size:var(--md);line-height:1.45;color:var(--fg)}\n.card{background:var(--bg);padding:16px;display:flex;flex-direction:column;gap:12px}\n.head{display:flex;flex-direction:column;gap:2px}\n.title{margin:0;font-size:var(--md);font-weight:var(--font-weight-medium,500);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}\n.sub{font-size:var(--sm);color:var(--fg2)}\n.sub.fail{color:var(--danger)}\n.bar{height:4px;border-radius:999px;background:var(--bg2);overflow:hidden}\n.bar>i{display:block;height:100%;width:0;background:var(--fg);opacity:.7;transition:width .8s ease}\n.event{font-size:var(--sm);color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.45em}\n.excerpt{margin:0;font-size:var(--sm);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}\n.quotes{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}\n.quotes li{background:var(--bg2);border-radius:var(--rs);padding:10px 12px;display:flex;flex-direction:column;gap:4px}\n.quotes p{margin:0;font-size:var(--sm)}\n.src{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--fg2);min-width:0}\n.src span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.link{font:inherit;font-size:12px;color:var(--fg2);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}\n.more{align-self:flex-start}\n.actions{display:flex;gap:8px;flex-wrap:wrap}\n.btn{font:inherit;font-size:var(--sm);font-weight:var(--font-weight-medium,500);height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;white-space:nowrap}\n.btn.primary{background:var(--inv-bg);color:var(--inv-fg);border-color:transparent}\n.btn:disabled{opacity:.6;cursor:default}\n[hidden]{display:none!important}\n</style>\n</head>\n<body>\n<div class=\"card\" id=\"card\">\n  <div class=\"head\"><p class=\"title\" id=\"q\">Searching comments</p><div class=\"sub\" id=\"sub\">Starting the search</div></div>\n  <div id=\"running\" style=\"display:flex;flex-direction:column;gap:8px\">\n    <div class=\"bar\"><i id=\"fill\"></i></div>\n    <div class=\"event\" id=\"event\"></div>\n  </div>\n  <div id=\"done\" hidden style=\"display:flex;flex-direction:column;gap:12px\">\n    <p class=\"excerpt\" id=\"excerpt\"></p>\n    <ul class=\"quotes\" id=\"quotes\"></ul>\n    <button class=\"link more\" id=\"more\" hidden></button>\n  </div>\n  <div class=\"actions\" id=\"actions\" hidden>\n    <button class=\"btn primary\" id=\"open\" hidden>Open all comments</button>\n    <button class=\"btn\" id=\"continue\" hidden>Continue in chat</button>\n  </div>\n</div>\n<script>\n(function(){\n  var PHASES={queued:\"Waiting to start\",planning:\"Planning searches\",searching:\"Searching Reddit, TikTok and YouTube\",reading:\"Reading comments\",gaps:\"Filling gaps\",analyze:\"Pulling out quotes\",extracting:\"Pulling out quotes\",writing:\"Writing the answer\",done:\"Finishing up\"};\n  var SOURCES={reddit:\"Reddit\",youtube:\"YouTube\",tiktok:\"TikTok\",facebook:\"Facebook\",instagram:\"Instagram\",amazon:\"Amazon\"};\n  var nextId=1,pending={},caps={},view=null,stopped=false,polling=false,tick=null,shared=false,shown=3;\n  var $=function(id){return document.getElementById(id)};\n  function post(m){window.parent.postMessage(m,\"*\")}\n  function rpc(method,params){var id=nextId++;post({jsonrpc:\"2.0\",id:id,method:method,params:params||{}});return new Promise(function(res,rej){pending[id]={res:res,rej:rej}})}\n  function notify(method,params){post({jsonrpc:\"2.0\",method:method,params:params||{}})}\n  window.addEventListener(\"message\",function(e){\n    if(e.source!==window.parent)return;var m=e.data;if(!m||m.jsonrpc!==\"2.0\")return;\n    if(m.id!=null&&!m.method){var p=pending[m.id];if(p){delete pending[m.id];m.error?p.rej(m.error):p.res(m.result)}return}\n    if(m.method===\"ui/notifications/tool-result\")onResult(m.params);\n    else if(m.method===\"ui/notifications/tool-input\")onInput(m.params);\n    else if(m.method===\"ui/notifications/host-context-changed\")applyContext(m.params);\n    else if(m.method===\"ui/notifications/tool-cancelled\")showError(\"The search was cancelled.\");\n    else if(m.method===\"ui/resource-teardown\"){stopped=true;if(m.id!=null)post({jsonrpc:\"2.0\",id:m.id,result:{}})}\n    else if(m.method===\"ping\"&&m.id!=null)post({jsonrpc:\"2.0\",id:m.id,result:{}});\n    else if(m.id!=null)post({jsonrpc:\"2.0\",id:m.id,error:{code:-32601,message:\"Method not found\"}});\n  });\n  function applyContext(c){\n    if(!c)return;\n    if(c.theme)document.documentElement.setAttribute(\"data-theme\",c.theme);\n    var vars=c.styles&&c.styles.variables;if(vars)for(var k in vars)if(vars[k])document.documentElement.style.setProperty(k,vars[k]);\n  }\n  function parse(result){\n    if(!result)return null;\n    if(result.structuredContent&&result.structuredContent.status)return result.structuredContent;\n    var t=result.content&&result.content[0]&&result.content[0].text;\n    if(result.isError){showError(t||\"The search could not start.\");return null}\n    try{return JSON.parse(t)}catch(_){return null}\n  }\n  function onInput(p){var a=p&&p.arguments;if(a&&!view){var t=a.query||a.question||a.angle;if(t)$(\"q\").textContent=t}}\n  function onResult(result){var v=parse(result);if(!v)return;render(v);if(!final(v))poll()}\n  function final(v){return v.status===\"completed\"||v.status===\"failed\"}\n  function render(v){\n    view=v;if(v.question)$(\"q\").textContent=v.question;\n    if(v.status===\"failed\"){showError(v.error||\"The search failed.\");return}\n    if(v.status===\"completed\"){renderDone(v);return}\n    var ph=v.progress&&v.progress.phase;$(\"sub\").textContent=PHASES[ph]||PHASES[v.status]||\"Working\";\n    var ev=v.progress&&v.progress.recent;$(\"event\").textContent=ev&&ev.length?ev[ev.length-1]:\"\";\n    startClock();\n  }\n  function elapsed(){return view?Math.max(0,Math.round((Date.now()-new Date(view.created_at).getTime())/1000)):0}\n  function startClock(){\n    if(tick)return;\n    var draw=function(){if(!view||final(view)){clearInterval(tick);tick=null;return}\n      var s=elapsed(),t=view.typical_s||90,ph=view.progress&&view.progress.phase;\n      $(\"sub\").textContent=(PHASES[ph]||PHASES[view.status]||\"Working\")+\", \"+s+\"s of about \"+t+\"s\";\n      $(\"fill\").style.width=Math.min(95,Math.round(100*s/Math.max(t,1)))+\"%\"};\n    draw();tick=setInterval(draw,1000);\n  }\n  function poll(){\n    if(polling||stopped||!view)return;\n    if(!caps.serverTools){$(\"event\").textContent=\"Ask the assistant to check the search when it finishes.\";return}\n    polling=true;\n    (function loop(){\n      if(stopped){polling=false;return}\n      rpc(\"tools/call\",{name:\"get_search\",arguments:{search_id:view.search_id,turn_id:view.turn_id}}).then(function(r){\n        var v=parse(r);if(v)render(v);\n        if(v&&final(v)){polling=false;return}\n        setTimeout(loop,1500);\n      },function(){setTimeout(loop,5000)});\n    })();\n  }\n  function coverageLine(v){\n    var cov=v.coverage||{},bits=[];\n    if(cov.comments!=null)bits.push(num(cov.comments)+\" comments read\");\n    if(cov.threads!=null)bits.push(\"from \"+num(cov.threads)+\" threads and videos\");\n    var line=bits.join(\" \");\n    if(v.quote_total)line+=(line?\", \":\"\")+num(v.quote_total)+\" quotes\";\n    return line||\"Search complete\";\n  }\n  function renderDone(v){\n    $(\"running\").hidden=true;$(\"done\").hidden=false;$(\"done\").style.display=\"flex\";\n    $(\"sub\").className=\"sub\";$(\"sub\").textContent=coverageLine(v);\n    var md=(v.answer&&v.answer.markdown)||\"\";$(\"excerpt\").textContent=plain(md);$(\"excerpt\").hidden=!md;\n    drawQuotes(v);\n    var open=$(\"open\"),cont=$(\"continue\"),any=false;\n    if(v.sources_url&&caps.openLinks){open.hidden=false;any=true;open.onclick=function(){link(v.sources_url)}}\n    if(caps.message){cont.hidden=false;any=true;cont.onclick=function(){cont.disabled=true;\n      rpc(\"ui/message\",{role:\"user\",content:[{type:\"text\",text:\"Use the BuzzSearch results for \\\"\"+(v.question||\"\")+\"\\\" (search_id \"+v.search_id+\") to answer.\"}]}).catch(function(){cont.disabled=false})}}\n    $(\"actions\").hidden=!any;\n    share(v);\n  }\n  function drawQuotes(v){\n    var all=v.top_quotes||[],qs=all.slice(0,shown);\n    $(\"quotes\").innerHTML=qs.map(function(q,i){\n      var who=[SOURCES[q.source]||q.source||\"\",q.author||\"\"].filter(Boolean).map(esc).join(\", \");\n      var open=q.url&&caps.openLinks?'<button class=\"link\" data-i=\"'+i+'\">Open</button>':\"\";\n      return \"<li><p>\"+esc(q.quote||\"\")+\"</p><div class=src><span>\"+who+\"</span>\"+open+\"</div></li>\"}).join(\"\");\n    Array.prototype.forEach.call(document.querySelectorAll(\"button[data-i]\"),function(b){\n      b.addEventListener(\"click\",function(){var q=qs[+b.getAttribute(\"data-i\")];if(q)link(q.url)})});\n    var more=$(\"more\"),rest=Math.min(all.length,10)-qs.length;\n    more.hidden=rest<=0;more.textContent=\"Show \"+rest+\" more\";more.onclick=function(){shown=10;drawQuotes(v)};\n  }\n  function link(url){rpc(\"ui/open-link\",{url:url}).catch(function(){})}\n  function share(v){\n    if(shared)return;shared=true;\n    var md=(v.answer&&v.answer.markdown)||\"\",qs=(v.top_quotes||[]).slice(0,10);\n    var text=\"BuzzSearch search \"+v.search_id+\" (turn \"+v.turn_id+\") completed for: \"+(v.question||\"\")+\"\\n\\nAnswer:\\n\"+md.slice(0,6000)+\n      \"\\n\\nTop quotes:\\n\"+qs.map(function(q){return \"- \\\"\"+(q.quote||\"\")+\"\\\" (\"+(q.source||\"\")+(q.url?\", \"+q.url:\"\")+\")\"}).join(\"\\n\")+\n      (v.sources_url?\"\\n\\nAll comments and sources: \"+v.sources_url:\"\")+\n      \"\\n\\nMore with get_quotes, get_sources and get_comments on this search_id.\";\n    rpc(\"ui/update-model-context\",{content:[{type:\"text\",text:text}]}).catch(function(){});\n  }\n  function showError(msg){$(\"running\").hidden=true;$(\"sub\").className=\"sub fail\";$(\"sub\").textContent=msg}\n  function num(n){return Number(n).toLocaleString(document.documentElement.lang||undefined)}\n  function esc(s){return String(s).replace(/[&<>\"']/g,function(c){return{\"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\",'\"':\"&quot;\",\"'\":\"&#39;\"}[c]})}\n  function plain(md){return md.replace(/^#+.*$/gm,\"\").replace(/\\s*\\[(q|s):[^\\]]*\\]/g,\"\").replace(/[#*_>`]/g,\"\").replace(/\\[([^\\]]+)\\]\\([^)]*\\)/g,\"$1\").replace(/\\s+/g,\" \").trim()}\n  if(typeof ResizeObserver!==\"undefined\")new ResizeObserver(function(){notify(\"ui/notifications/size-changed\",{height:Math.ceil(document.documentElement.getBoundingClientRect().height)})}).observe(document.documentElement);\n  rpc(\"ui/initialize\",{appInfo:{name:\"BuzzSearch\",version:\"2.0.0\"},appCapabilities:{},protocolVersion:\"2026-01-26\"}).then(function(r){\n    caps=(r&&r.hostCapabilities)||{};applyContext(r&&r.hostContext);notify(\"ui/notifications/initialized\",{});\n    if(view){render(view);if(!final(view))poll()}\n  },function(){});\n})();\n</script>\n</body>\n</html>"
+      "text": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Search results</title>\n<style>\n:root{--bg:var(--color-background-primary,#fff);--bg2:var(--color-background-secondary,#f4f4f5);--fg:var(--color-text-primary,#18181b);--fg2:var(--color-text-secondary,#71717a);--line:var(--color-border-primary,#e4e4e7);--danger:var(--color-text-danger,#dc2626);--inv-bg:var(--color-background-inverse,#18181b);--inv-fg:var(--color-text-inverse,#fff);--r:var(--border-radius-lg,12px);--rs:var(--border-radius-md,8px);--sm:var(--font-text-sm-size,13px);--md:var(--font-text-md-size,15px);color-scheme:light dark}\n:root[data-theme=dark]{--bg:var(--color-background-primary,#212121);--bg2:var(--color-background-secondary,#2a2a2a);--fg:var(--color-text-primary,#fafafa);--fg2:var(--color-text-secondary,#a1a1aa);--line:var(--color-border-primary,#3a3a3a);--inv-bg:var(--color-background-inverse,#fafafa);--inv-fg:var(--color-text-inverse,#18181b)}\n@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:var(--color-background-primary,#212121);--bg2:var(--color-background-secondary,#2a2a2a);--fg:var(--color-text-primary,#fafafa);--fg2:var(--color-text-secondary,#a1a1aa);--line:var(--color-border-primary,#3a3a3a);--inv-bg:var(--color-background-inverse,#fafafa);--inv-fg:var(--color-text-inverse,#18181b)}}\n*{box-sizing:border-box}html,body{margin:0;background:transparent}\nbody{font-family:var(--font-sans,system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif);font-size:var(--md);line-height:1.45;color:var(--fg)}\n.card{background:var(--bg);padding:16px;display:flex;flex-direction:column;gap:12px}\n.head{display:flex;flex-direction:column;gap:2px}\n.title{margin:0;font-size:var(--md);font-weight:var(--font-weight-medium,500);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}\n.sub{font-size:var(--sm);color:var(--fg2)}\n.sub.fail{color:var(--danger)}\n.bar{height:4px;border-radius:999px;background:var(--bg2);overflow:hidden}\n.bar>i{display:block;height:100%;width:0;background:var(--fg);opacity:.7;transition:width .8s ease}\n.event{font-size:var(--sm);color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.45em}\n.excerpt{margin:0;font-size:var(--sm);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}\n.quotes{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}\n.quotes li{background:var(--bg2);border-radius:var(--rs);padding:10px 12px;display:flex;flex-direction:column;gap:4px}\n.quotes p{margin:0;font-size:var(--sm)}\n.src{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--fg2);min-width:0}\n.src span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.link{font:inherit;font-size:12px;color:var(--fg2);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}\n.more{align-self:flex-start}\n.actions{display:flex;gap:8px;flex-wrap:wrap}\n.btn{font:inherit;font-size:var(--sm);font-weight:var(--font-weight-medium,500);height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;white-space:nowrap}\n.btn.primary{background:var(--inv-bg);color:var(--inv-fg);border-color:transparent}\n.btn:disabled{opacity:.6;cursor:default}\n[hidden]{display:none!important}\n</style>\n</head>\n<body>\n<div class=\"card\" id=\"card\">\n  <div class=\"head\"><p class=\"title\" id=\"q\">Searching comments</p><div class=\"sub\" id=\"sub\">Starting the search</div></div>\n  <div id=\"running\" style=\"display:flex;flex-direction:column;gap:8px\">\n    <div class=\"bar\"><i id=\"fill\"></i></div>\n    <div class=\"event\" id=\"event\"></div>\n  </div>\n  <div id=\"done\" hidden style=\"display:flex;flex-direction:column;gap:12px\">\n    <p class=\"excerpt\" id=\"excerpt\"></p>\n    <ul class=\"quotes\" id=\"quotes\"></ul>\n    <button class=\"link more\" id=\"more\" hidden></button>\n  </div>\n  <div class=\"actions\" id=\"actions\" hidden>\n    <button class=\"btn primary\" id=\"open\" hidden>Open all comments</button>\n    <button class=\"btn\" id=\"continue\" hidden>Continue in chat</button>\n  </div>\n</div>\n<script>\n(function(){\n  var PHASES={queued:\"Waiting to start\",planning:\"Planning searches\",searching:\"Searching Reddit, TikTok and YouTube\",reading:\"Reading comments\",gaps:\"Filling gaps\",analyze:\"Pulling out quotes\",extracting:\"Pulling out quotes\",writing:\"Writing the answer\",done:\"Finishing up\"};\n  var SOURCES={reddit:\"Reddit\",youtube:\"YouTube\",tiktok:\"TikTok\",facebook:\"Facebook\",instagram:\"Instagram\",amazon:\"Amazon\"};\n  var nextId=1,pending={},caps={},view=null,stopped=false,polling=false,tick=null,shared=false,shown=3,mounted=Date.now(),starting=\"Starting the search\";\n  var POLL_MS=2500,RETRY_MS=5000,POLL_FOR_MS=20*60*1000;\n  var $=function(id){return document.getElementById(id)};\n  function post(m){window.parent.postMessage(m,\"*\")}\n  function rpc(method,params){var id=nextId++;post({jsonrpc:\"2.0\",id:id,method:method,params:params||{}});return new Promise(function(res,rej){pending[id]={res:res,rej:rej}})}\n  function notify(method,params){post({jsonrpc:\"2.0\",method:method,params:params||{}})}\n  window.addEventListener(\"message\",function(e){\n    if(e.source!==window.parent)return;var m=e.data;if(!m||m.jsonrpc!==\"2.0\")return;\n    if(m.id!=null&&!m.method){var p=pending[m.id];if(p){delete pending[m.id];m.error?p.rej(m.error):p.res(m.result)}return}\n    if(m.method===\"ui/notifications/tool-result\")onResult(m.params);\n    else if(m.method===\"ui/notifications/tool-input\")onInput(m.params);\n    else if(m.method===\"ui/notifications/host-context-changed\")applyContext(m.params);\n    else if(m.method===\"ui/notifications/tool-cancelled\")showError(\"The search was cancelled.\");\n    else if(m.method===\"ui/resource-teardown\"){stopped=true;if(m.id!=null)post({jsonrpc:\"2.0\",id:m.id,result:{}})}\n    else if(m.method===\"ping\"&&m.id!=null)post({jsonrpc:\"2.0\",id:m.id,result:{}});\n    else if(m.id!=null)post({jsonrpc:\"2.0\",id:m.id,error:{code:-32601,message:\"Method not found\"}});\n  });\n  function applyContext(c){\n    if(!c)return;\n    if(c.theme)document.documentElement.setAttribute(\"data-theme\",c.theme);\n    var vars=c.styles&&c.styles.variables;if(vars)for(var k in vars)if(vars[k])document.documentElement.style.setProperty(k,vars[k]);\n  }\n  function parse(result){\n    if(!result)return null;\n    if(result.structuredContent&&result.structuredContent.status)return result.structuredContent;\n    var t=result.content&&result.content[0]&&result.content[0].text;\n    if(result.isError){showError(t||\"The search could not start.\");return null}\n    try{return JSON.parse(t)}catch(_){return null}\n  }\n  function onInput(p){var a=p&&p.arguments;if(!a||view)return;var t=a.query||a.question||a.angle||a.brief;if(t)$(\"q\").textContent=t;if(a.search_id&&!a.query){starting=\"Starting\";$(\"sub\").textContent=starting}}\n  function onResult(result){var v=parse(result);if(!v)return;render(v);if(!final(v))poll()}\n  function final(v){return v.status===\"completed\"||v.status===\"failed\"}\n  function render(v){\n    view=v;if(v.question)$(\"q\").textContent=v.question;\n    if(v.status===\"failed\"){showError(v.error||\"The search failed.\");return}\n    if(v.status===\"completed\"){renderDone(v);return}\n    var ph=v.progress&&v.progress.phase;$(\"sub\").textContent=PHASES[ph]||PHASES[v.status]||\"Working\";\n    var ev=v.progress&&v.progress.recent;$(\"event\").textContent=ev&&ev.length?ev[ev.length-1]:\"\";\n    startClock();\n  }\n  function elapsed(){var t0=view&&view.created_at?new Date(view.created_at).getTime():mounted;return Math.max(0,Math.round((Date.now()-t0)/1000))}\n  function startClock(){\n    if(tick)return;\n    var draw=function(){if(stopped||(view&&final(view))){clearInterval(tick);tick=null;return}\n      var s=elapsed();\n      if(!view){$(\"sub\").textContent=starting+\", \"+s+\"s\";return}\n      var t=view.typical_s||90,ph=view.progress&&view.progress.phase;\n      $(\"sub\").textContent=(PHASES[ph]||PHASES[view.status]||\"Working\")+\", \"+s+\"s of about \"+t+\"s\";\n      $(\"fill\").style.width=Math.min(95,Math.round(100*s/Math.max(t,1)))+\"%\"};\n    draw();tick=setInterval(draw,1000);\n  }\n  function poll(){\n    if(polling||stopped||!view)return;\n    if(!caps.serverTools){$(\"event\").textContent=\"Ask the assistant to check the search when it finishes.\";return}\n    polling=true;var until=Date.now()+POLL_FOR_MS;\n    (function loop(){\n      if(stopped){polling=false;return}\n      if(Date.now()>until){polling=false;$(\"event\").textContent=\"Still running. Ask the assistant to check the search.\";return}\n      rpc(\"tools/call\",{name:\"get_search\",arguments:{search_id:view.search_id,turn_id:view.turn_id,wait_seconds:0}}).then(function(r){\n        var v=parse(r);if(v)render(v);\n        if(v&&final(v)){polling=false;return}\n        setTimeout(loop,POLL_MS);\n      },function(){setTimeout(loop,RETRY_MS)});\n    })();\n  }\n  function coverageLine(v){\n    var cov=v.coverage||{},bits=[];\n    if(cov.comments!=null)bits.push(num(cov.comments)+\" comments read\");\n    if(cov.threads!=null)bits.push(\"from \"+num(cov.threads)+\" threads and videos\");\n    var line=bits.join(\" \");\n    if(v.quote_total)line+=(line?\", \":\"\")+num(v.quote_total)+\" quotes\";\n    return line||\"Search complete\";\n  }\n  function renderDone(v){\n    $(\"running\").hidden=true;$(\"done\").hidden=false;$(\"done\").style.display=\"flex\";\n    $(\"sub\").className=\"sub\";$(\"sub\").textContent=coverageLine(v);\n    var md=(v.answer&&v.answer.markdown)||\"\";$(\"excerpt\").textContent=plain(md);$(\"excerpt\").hidden=!md;\n    drawQuotes(v);\n    var open=$(\"open\"),cont=$(\"continue\"),any=false;\n    if(v.sources_url&&caps.openLinks){open.hidden=false;any=true;open.onclick=function(){link(v.sources_url)}}\n    if(caps.message){cont.hidden=false;any=true;cont.onclick=function(){cont.disabled=true;\n      rpc(\"ui/message\",{role:\"user\",content:[{type:\"text\",text:\"Use the BuzzSearch results for \\\"\"+(v.question||\"\")+\"\\\" (search_id \"+v.search_id+\") to answer.\"}]}).catch(function(){cont.disabled=false})}}\n    $(\"actions\").hidden=!any;\n    share(v);\n  }\n  function drawQuotes(v){\n    var all=v.top_quotes||[],qs=all.slice(0,shown);\n    $(\"quotes\").innerHTML=qs.map(function(q,i){\n      var who=[SOURCES[q.source]||q.source||\"\",q.author||\"\"].filter(Boolean).map(esc).join(\", \");\n      var open=q.url&&caps.openLinks?'<button class=\"link\" data-i=\"'+i+'\">Open</button>':\"\";\n      return \"<li><p>\"+esc(q.quote||\"\")+\"</p><div class=src><span>\"+who+\"</span>\"+open+\"</div></li>\"}).join(\"\");\n    Array.prototype.forEach.call(document.querySelectorAll(\"button[data-i]\"),function(b){\n      b.addEventListener(\"click\",function(){var q=qs[+b.getAttribute(\"data-i\")];if(q)link(q.url)})});\n    var more=$(\"more\"),rest=Math.min(all.length,10)-qs.length;\n    more.hidden=rest<=0;more.textContent=\"Show \"+rest+\" more\";more.onclick=function(){shown=10;drawQuotes(v)};\n  }\n  function link(url){rpc(\"ui/open-link\",{url:url}).catch(function(){})}\n  function share(v){\n    if(shared)return;shared=true;\n    var md=(v.answer&&v.answer.markdown)||\"\",qs=(v.top_quotes||[]).slice(0,10);\n    var text=\"BuzzSearch search \"+v.search_id+\" (turn \"+v.turn_id+\") completed for: \"+(v.question||\"\")+\"\\n\\nAnswer:\\n\"+md.slice(0,6000)+\n      \"\\n\\nTop quotes:\\n\"+qs.map(function(q){return \"- \\\"\"+(q.quote||\"\")+\"\\\" (\"+(q.source||\"\")+(q.url?\", \"+q.url:\"\")+\")\"}).join(\"\\n\")+\n      (v.sources_url?\"\\n\\nAll comments and sources: \"+v.sources_url:\"\")+\n      \"\\n\\nMore with get_quotes, get_sources and get_comments on this search_id.\";\n    rpc(\"ui/update-model-context\",{content:[{type:\"text\",text:text}]}).catch(function(){});\n  }\n  function showError(msg){$(\"running\").hidden=true;$(\"sub\").className=\"sub fail\";$(\"sub\").textContent=msg}\n  function num(n){return Number(n).toLocaleString(document.documentElement.lang||undefined)}\n  function esc(s){return String(s).replace(/[&<>\"']/g,function(c){return{\"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\",'\"':\"&quot;\",\"'\":\"&#39;\"}[c]})}\n  function plain(md){return md.replace(/^#+.*$/gm,\"\").replace(/\\s*\\[(q|s):[^\\]]*\\]/g,\"\").replace(/[#*_>`]/g,\"\").replace(/\\[([^\\]]+)\\]\\([^)]*\\)/g,\"$1\").replace(/\\s+/g,\" \").trim()}\n  if(typeof ResizeObserver!==\"undefined\")new ResizeObserver(function(){notify(\"ui/notifications/size-changed\",{height:Math.ceil(document.documentElement.getBoundingClientRect().height)})}).observe(document.documentElement);\n  startClock();\n  rpc(\"ui/initialize\",{appInfo:{name:\"BuzzSearch\",version:\"3.0.0\"},appCapabilities:{},protocolVersion:\"2026-01-26\"}).then(function(r){\n    caps=(r&&r.hostCapabilities)||{};applyContext(r&&r.hostContext);notify(\"ui/notifications/initialized\",{});\n    if(view){render(view);if(!final(view))poll()}\n  },function(){});\n})();\n</script>\n</body>\n</html>"
     }
   ]
 }
