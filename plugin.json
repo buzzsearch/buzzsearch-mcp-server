@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "buzzsearch",
   "version": "1.1.8",
-  "description": "Research customer conversations on Reddit, TikTok, YouTube, and Facebook with cited quotes for marketing decisions and ad copy.",
+  "description": "Search live comments and discussions on Reddit, TikTok, YouTube, and Facebook. Get cited quotes from real people for product research, customer pain points, and ad/marketing copy.",
   "author": {
     "name": "BuzzSearch",
     "url": "https://buzzsearch.ai"

@@ -20,8 +20,7 @@ for (const [path, manifest] of [
 ]) {
   assert.equal(manifest.name, "buzzsearch", `${path}: plugin name`)
   assert.equal(manifest.version, pkg.version, `${path}: version must match package.json`)
-  if (manifest !== antigravity) assert.equal(manifest.description, portable.description, `${path}: description must match plugin.json`)
-  for (const key of ["author", "homepage", "repository", "license"]) {
+  for (const key of ["description", "author", "homepage", "repository", "license"]) {
     assert.deepEqual(manifest[key], portable[key], `${path}: ${key} must match plugin.json`)
   }
   assert.equal(manifest.skills, undefined, `${path}: MCP-only plugin must not declare skills`)

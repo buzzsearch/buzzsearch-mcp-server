@@ -2,7 +2,7 @@
   "name": "buzzsearch",
   "displayName": "BuzzSearch",
   "version": "1.1.8",
-  "description": "Search live comments and discussions on Reddit, TikTok, YouTube, and Facebook. Get quotes from real people for product research, customer pain points, and ad/marketing copy.",
+  "description": "Search live comments and discussions on Reddit, TikTok, YouTube, and Facebook. Get cited quotes from real people for product research, customer pain points, and ad/marketing copy.",
   "logo": "assets/buzzsearch-icon.png",
   "suggestedPrompts": [
     "Research what customers dislike about robot vacuums and cite their exact words.",
