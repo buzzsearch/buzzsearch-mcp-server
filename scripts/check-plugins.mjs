@@ -9,12 +9,14 @@ const registry = read("server.json")
 const portable = read("plugin.json")
 const codex = read(".codex-plugin/plugin.json")
 const claude = read(".claude-plugin/plugin.json")
+const antigravity = read(".antigravity-plugin/plugin.json")
 
 assert.equal(portable.$schema, "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json")
 for (const [path, manifest] of [
   ["plugin.json", portable],
   [".codex-plugin/plugin.json", codex],
   [".claude-plugin/plugin.json", claude],
+  [".antigravity-plugin/plugin.json", antigravity],
 ]) {
   assert.equal(manifest.name, "buzzsearch", `${path}: plugin name`)
   assert.equal(manifest.version, pkg.version, `${path}: version must match package.json`)
@@ -103,6 +105,11 @@ for (const config of [compat, mcp]) {
     url: endpoint,
   }, "Plugin MCP configuration must point to the hosted server without bundled credentials")
 }
+
+assert.deepEqual(read("mcp_config.json"), { mcpServers: { buzzsearch: { url: endpoint } } })
+assert.equal(antigravity.displayName, listing.displayName)
+assert.equal(antigravity.logo, "assets/buzzsearch-icon.png")
+assert.deepEqual(antigravity.suggestedPrompts, listing.defaultPrompt)
 
 const openaiMarket = read(".agents/plugins/marketplace.json")
 const claudeMarket = read(".claude-plugin/marketplace.json")

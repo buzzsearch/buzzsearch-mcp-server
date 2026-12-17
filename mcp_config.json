@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "buzzsearch": {
+      "url": "https://buzzsearch.ai/api/mcp"
+    }
+  }
+}

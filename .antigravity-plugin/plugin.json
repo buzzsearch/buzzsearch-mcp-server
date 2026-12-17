@@ -1,0 +1,24 @@
+{
+  "name": "buzzsearch",
+  "displayName": "BuzzSearch",
+  "version": "1.1.8",
+  "description": "Research customer conversations on Reddit, TikTok, YouTube, and Facebook with cited quotes for marketing decisions and ad copy.",
+  "logo": "assets/buzzsearch-icon.png",
+  "suggestedPrompts": [
+    "Research what customers dislike about robot vacuums and cite their exact words.",
+    "Search Reddit and TikTok for why people return robot vacuums, then write five ad hooks from their comments."
+  ],
+  "author": {
+    "name": "BuzzSearch",
+    "url": "https://buzzsearch.ai"
+  },
+  "homepage": "https://buzzsearch.ai/mcp",
+  "repository": "https://github.com/buzzsearch/buzzsearch-mcp-server",
+  "license": "MIT",
+  "keywords": [
+    "customer-research",
+    "social-listening",
+    "ad-copy",
+    "mcp"
+  ]
+}
